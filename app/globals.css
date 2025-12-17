@@ -1,0 +1,100 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* LaunchIt Brand Colors */
+    --background: 215 25% 6%;        /* #0B0E14 */
+    --foreground: 210 40% 98%;       /* #F8FAFC */
+
+    --card: 220 23% 9%;              /* #111827 */
+    --card-foreground: 210 40% 98%;
+
+    --popover: 220 23% 9%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 217 91% 60%;          /* #3B82F6 - Blue CTA */
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 220 9% 46%;         /* #9CA3AF - Secondary text */
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 220 15% 20%;
+    --muted-foreground: 220 9% 46%;
+
+    --accent: 217 91% 60%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 84% 60%;        /* #EF4444 - Error */
+    --destructive-foreground: 210 40% 98%;
+
+    --success: 142 71% 45%;          /* #22C55E */
+    --warning: 32 95% 44%;           /* #F59E0B */
+
+    --border: 220 15% 20%;
+    --input: 220 15% 20%;
+    --ring: 217 91% 60%;
+
+    --radius: 0.5rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Custom styles for IDE-like appearance */
+.ide-container {
+  background: linear-gradient(to bottom, #111827 0%, #0f1420 100%);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.02),
+    0 20px 25px -5px rgba(0, 0, 0, 0.5),
+    0 10px 10px -5px rgba(0, 0, 0, 0.3);
+}
+
+.prompt-textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 15px;
+  line-height: 1.6;
+  resize: none;
+  background: transparent;
+  color: #F8FAFC;
+}
+
+.prompt-textarea::placeholder {
+  color: #6B7280;
+}
+
+.prompt-textarea:focus {
+  outline: none;
+}
+
+/* Animated gradient for loading states */
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+.animate-shimmer {
+  animation: shimmer 2s infinite linear;
+  background: linear-gradient(to right, #111827 4%, #1f2937 25%, #111827 36%);
+  background-size: 1000px 100%;
+}

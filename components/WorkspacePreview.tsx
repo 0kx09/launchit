@@ -12,7 +12,7 @@ import {
   destroyPreviewContainer,
   FileMap
 } from '@/lib/preview/webcontainer'
-import { Eye, Terminal as TerminalIcon, Loader2, AlertCircle, ChevronUp, ChevronDown } from 'lucide-react'
+import { AlertCircle, ChevronDown } from 'lucide-react'
 import { Button } from './ui/button'
 
 interface WorkspacePreviewProps {
@@ -98,11 +98,10 @@ export default function WorkspacePreview({
 
   // Terminal output writer - using ref for immediate availability
   const writeToTerminalRef = useRef<((data: string) => void) | null>(null)
-  const [terminalReady, setTerminalReady] = useState(false)
 
   // Track if setup has been initiated
   const setupInitiated = useRef(false)
-  
+
   // Track files that have been written to WebContainer to avoid re-writing
   const writtenFilesRef = useRef<Set<string>>(new Set())
 
@@ -110,9 +109,8 @@ export default function WorkspacePreview({
    * Callback for when Terminal component provides write function
    */
   const handleTerminalWrite = useCallback((writeFn: (data: string) => void) => {
-    console.log('handleTerminalWrite called, setting ref and terminalReady')
+    console.log('handleTerminalWrite called, setting ref')
     writeToTerminalRef.current = writeFn
-    setTerminalReady(true)
   }, [])
 
   /**
@@ -233,23 +231,18 @@ export default function WorkspacePreview({
     }
   }
 
-  // Auto-start setup when terminal is ready
+  // Auto-start setup when component mounts
   useEffect(() => {
     console.log('WebContainer auto-start effect:', {
       autoStart,
-      terminalReady,
       setupInitiated: setupInitiated.current
     })
 
-    if (autoStart && terminalReady && !setupInitiated.current) {
-      console.log('Starting WebContainer setup in 100ms...')
-      // Small delay to ensure terminal is fully ready
-      setTimeout(() => {
-        console.log('Calling setupWebContainerInstance()')
-        setupWebContainerInstance()
-      }, 100)
+    if (autoStart && !setupInitiated.current) {
+      console.log('Starting WebContainer setup...')
+      setupWebContainerInstance()
     }
-  }, [autoStart, terminalReady])
+  }, [autoStart])
 
   // Watch for file changes and update WebContainer filesystem
   // This allows Vite HMR to pick up changes without restarting
@@ -328,49 +321,58 @@ export default function WorkspacePreview({
     }
   }, [webcontainer])
 
-  /**
-   * Get human-readable status message
-   */
-  const getStatusMessage = () => {
-    switch (state) {
-      case 'idle':
-        return 'Ready to start'
-      case 'booting':
-        return 'Booting preview WebContainer...'
-      case 'mounting':
-        return 'Loading preview files...'
-      case 'installing':
-        return 'Installing dependencies...'
-      case 'starting-server':
-        return 'Starting Vite dev server...'
-      case 'ready':
-        return 'Preview ready'
-      case 'error':
-        return 'Error occurred'
-      default:
-        return 'Initializing...'
+  // Clean minimal loading component
+  const LoadingState = () => {
+    const getLoadingText = () => {
+      switch (state) {
+        case 'booting':
+          return 'Initializing WebContainer'
+        case 'mounting':
+          return 'Loading project files'
+        case 'installing':
+          return 'Installing dependencies'
+        case 'starting-server':
+          return 'Starting dev server'
+        default:
+          return 'Preparing workspace'
+      }
     }
-  }
 
-  // Friendly loading component
-  const LoadingState = () => (
-    <div className="h-full flex items-center justify-center bg-[#1e1e1e]">
-      <div className="text-center">
-        <div className="relative mb-6">
-          <div className="h-16 w-16 mx-auto rounded-full border-4 border-slate-700 border-t-primary animate-spin" />
-          <div className="absolute inset-0 flex items-center justify-center">
-            <Loader2 className="h-6 w-6 text-primary animate-spin" />
+    return (
+      <div className="h-full flex items-center justify-center bg-white">
+        <div className="text-center max-w-sm">
+          {/* Minimal animated loader */}
+          <div className="relative w-16 h-16 mx-auto mb-6">
+            {/* Outer rotating ring */}
+            <div className="absolute inset-0 rounded-full border-4 border-slate-100"></div>
+            <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-primary animate-spin"></div>
+
+            {/* Inner pulsing dot */}
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="w-3 h-3 rounded-full bg-primary animate-pulse"></div>
+            </div>
+          </div>
+
+          {/* Loading text */}
+          <h3 className="text-base font-medium text-slate-900 mb-2">
+            {getLoadingText()}
+          </h3>
+
+          {/* Subtle subtext */}
+          <p className="text-sm text-slate-500">
+            This may take a minute
+          </p>
+
+          {/* Animated dots */}
+          <div className="flex items-center justify-center gap-1.5 mt-4">
+            <div className="w-2 h-2 rounded-full bg-primary/40 animate-bounce" style={{ animationDelay: '0ms' }}></div>
+            <div className="w-2 h-2 rounded-full bg-primary/40 animate-bounce" style={{ animationDelay: '150ms' }}></div>
+            <div className="w-2 h-2 rounded-full bg-primary/40 animate-bounce" style={{ animationDelay: '300ms' }}></div>
           </div>
         </div>
-        <p className="text-slate-300 text-sm font-medium">
-          Setting up your development environment...
-        </p>
-        <p className="text-slate-500 text-xs mt-2">
-          This may take a moment
-        </p>
       </div>
-    </div>
-  )
+    )
+  }
 
   return (
     <div className="h-full flex flex-col bg-[#1e1e1e] overflow-hidden">
@@ -403,12 +405,11 @@ export default function WorkspacePreview({
         )}
       </div>
 
-      {/* Terminal Drawer - Collapsible at bottom */}
-      {terminalOpen && (
-        <div className="border-t border-slate-800 bg-[#252526] flex flex-col flex-shrink-0" style={{ height: '300px' }}>
+      {/* Terminal - Always mounted but conditionally visible */}
+      <div className={terminalOpen ? "border-t border-slate-800 bg-[#252526] flex flex-col flex-shrink-0" : "hidden"} style={{ height: terminalOpen ? '300px' : 0 }}>
+        {terminalOpen && (
           <div className="flex items-center justify-between px-4 py-2 border-b border-slate-800 flex-shrink-0">
             <div className="flex items-center gap-2">
-              <TerminalIcon className="h-4 w-4 text-slate-400" />
               <span className="text-xs text-slate-400 font-medium">Terminal</span>
             </div>
             <button
@@ -419,16 +420,16 @@ export default function WorkspacePreview({
               <ChevronDown className="h-4 w-4" />
             </button>
           </div>
-          <div className="flex-1 overflow-hidden min-h-0">
-            <Terminal
-              shellProcess={shellProcess}
-              onWrite={handleTerminalWrite}
-              height={300}
-              theme="dark"
-            />
-          </div>
+        )}
+        <div className={terminalOpen ? "flex-1 overflow-hidden min-h-0" : "hidden"}>
+          <Terminal
+            shellProcess={shellProcess}
+            onWrite={handleTerminalWrite}
+            height={300}
+            theme="dark"
+          />
         </div>
-      )}
+      </div>
     </div>
   )
 }

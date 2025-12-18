@@ -4,13 +4,11 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { ArrowLeft, Code2, Sparkles, File, LayoutDashboard, Download, Eye, ExternalLink, Terminal as TerminalIcon } from "lucide-react"
+import { Code2, Sparkles, File, LayoutDashboard, Download, Eye, ExternalLink, Terminal as TerminalIcon } from "lucide-react"
 import { useAuth } from "@/lib/contexts/AuthContext"
 import ChatBox from "@/components/ChatBox"
 import WorkspacePreview from "@/components/WorkspacePreview"
 import GitHubExportDialog from "@/components/GitHubExportDialog"
-import GitHubConnect from "@/components/GitHubConnect"
-import StatusBar from "@/components/StatusBar"
 import { FileMap } from "@/lib/preview/webcontainer"
 
 interface ProjectFile {
@@ -35,7 +33,6 @@ export default function WorkspacePage() {
   const [loadingProject, setLoadingProject] = useState(true)
   const [activeView, setActiveView] = useState<'code' | 'preview'>('preview')
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
-  const [previewState, setPreviewState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const [showTerminal, setShowTerminal] = useState(false)
   const { user, loading } = useAuth()
   const router = useRouter()
@@ -172,13 +169,6 @@ export default function WorkspacePage() {
   const handleDownload = () => {
     if (!project || !project.files) return
 
-    // Create a folder structure representation
-    const projectName = project.name.replace(/[^a-z0-9]/gi, '-').toLowerCase()
-
-    // For each file, trigger a download
-    // Note: Browser will prompt for each file, which isn't ideal
-    // A better solution would use JSZip library, but let's keep it simple for now
-
     // Create a README with instructions
     const readme = `# ${project.name}
 
@@ -250,66 +240,44 @@ ${project.files.map(f => `- ${f.path}`).join('\n')}
   }
 
   return (
-    <div className="h-screen flex flex-col bg-[#1e1e1e] overflow-hidden">
-      {/* Top Navigation Bar - SaaS Header Pattern */}
-      <header className="border-b border-border/50 bg-[#1e1e1e] flex-shrink-0">
-        <div className="px-6 h-10 flex items-center justify-between">
-          {/* Left Zone: Brand & Status */}
+    <div className="h-screen flex flex-col bg-background overflow-hidden">
+      {/* Top Navigation Bar */}
+      <header className="border-b border-border/50 bg-card flex-shrink-0">
+        <div className="px-6 h-14 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Link href="/" className="flex items-center gap-2 group">
-              <div className="h-5 w-5 rounded bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center">
-                <Sparkles className="h-3 w-3 text-primary-foreground" />
+              <div className="h-6 w-6 rounded-md bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center">
+                <Sparkles className="h-4 w-4 text-white" />
               </div>
-              <span className="text-sm font-medium text-foreground">LaunchIt</span>
+              <span className="text-base font-semibold text-foreground">LaunchIt</span>
             </Link>
-            
-            {/* Vertical Divider */}
-            {project && project.files && project.files.length > 0 && (
-              <div className="h-4 w-px bg-border/50" />
-            )}
-            
-            {/* Status Indicator */}
-            {project && project.files && project.files.length > 0 && (
-              <div className="flex items-center gap-2 px-2 py-0.5 rounded bg-muted/30">
-                <span className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
-                <span className="text-xs text-muted-foreground">Running</span>
-              </div>
+
+            {project && (
+              <>
+                <div className="h-5 w-px bg-border" />
+                <div className="flex items-center gap-2">
+                  <h1 className="text-sm font-medium text-foreground truncate max-w-[200px]">
+                    {project.name}
+                  </h1>
+                  <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-green-500/10 border border-green-500/20">
+                    <span className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
+                    <span className="text-xs font-medium text-green-600">Live</span>
+                  </div>
+                </div>
+              </>
             )}
           </div>
 
-          {/* Center Zone: View Controller */}
-          {project && project.files && project.files.length > 0 && (
-            <div className="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-0.5 bg-muted/30 p-0.5 rounded">
-              <Button
-                variant={activeView === 'preview' ? 'default' : 'ghost'}
-                size="sm"
-                onClick={() => setActiveView('preview')}
-                className="h-7 px-3 text-xs rounded-sm"
-              >
-                Preview
-              </Button>
-              <Button
-                variant={activeView === 'code' ? 'default' : 'ghost'}
-                size="sm"
-                onClick={() => setActiveView('code')}
-                className="h-7 px-3 text-xs rounded-sm"
-              >
-                Code
-              </Button>
-            </div>
-          )}
-
-          {/* Right Zone: Actions */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
             {project && previewUrl && (
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => window.open(previewUrl, '_blank')}
-                className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
-                title="Open in new tab"
+                className="h-8"
               >
-                <ExternalLink className="h-3.5 w-3.5" />
+                <ExternalLink className="h-4 w-4 mr-2" />
+                Open in New Tab
               </Button>
             )}
             {project && (
@@ -324,139 +292,207 @@ ${project.files.map(f => `- ${f.path}`).join('\n')}
                   size="sm"
                   onClick={handleDownload}
                   disabled={!project || !project.files || project.files.length === 0}
-                  className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
-                  title="Download project"
+                  className="h-8"
                 >
-                  <Download className="h-3.5 w-3.5" />
+                  <Download className="h-4 w-4 mr-2" />
+                  Download
                 </Button>
               </>
             )}
             <Link href="/dashboard">
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground"
-                title="Dashboard"
-              >
-                <LayoutDashboard className="h-3.5 w-3.5" />
+              <Button variant="outline" size="sm" className="h-8">
+                <LayoutDashboard className="h-4 w-4 mr-2" />
+                Dashboard
               </Button>
             </Link>
           </div>
         </div>
       </header>
 
-      {/* Main Content Area - Full Height */}
-      <main className="flex-1 overflow-hidden flex flex-col min-h-0">
+      {/* Main Content */}
+      <main className="flex-1 overflow-hidden flex min-h-0">
         {project && project.files && project.files.length > 0 ? (
           <>
-            {activeView === 'preview' ? (
-              <div className="flex-1 overflow-hidden">
-                <WorkspacePreview
-                  files={getFileMap()}
-                  projectId={project.id}
-                  autoStart={true}
-                  onPreviewUrlReady={setPreviewUrl}
-                  hideControls={true}
-                  terminalOpen={showTerminal}
-                  onTerminalToggle={() => setShowTerminal(!showTerminal)}
-                />
-              </div>
-            ) : (
-              <div className="flex-1 overflow-hidden flex flex-col">
-                {/* Code Editor Header */}
-                <div className="border-b border-border/50 bg-[#252526] px-4 py-1.5 flex items-center justify-between flex-shrink-0">
-                  <div className="flex items-center gap-2">
-                    <Code2 className="h-3.5 w-3.5 text-muted-foreground" />
-                    <span className="text-xs text-muted-foreground">
-                      {project.files.length} file{project.files.length !== 1 ? 's' : ''}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Code Editor Content */}
-                <div className="flex-1 overflow-hidden flex">
-                  {/* File Tree Sidebar */}
-                  <div className="w-64 border-r border-border/50 overflow-y-auto bg-[#1e1e1e] flex-shrink-0">
-                    <div className="p-2 space-y-0.5">
-                      {project.files.map((file) => (
-                        <button
-                          key={file.id}
-                          onClick={() => setSelectedFile(file)}
-                          className={`
-                            w-full text-left px-2 py-1.5 rounded text-xs flex items-center gap-2
-                            transition-colors
-                            ${
-                              selectedFile?.id === file.id
-                                ? 'bg-[#2a2d2e] text-foreground'
-                                : 'text-muted-foreground hover:bg-[#2a2d2e] hover:text-foreground'
-                            }
-                          `}
-                        >
-                          <File className="h-3 w-3 flex-shrink-0" />
-                          <span className="truncate font-mono">{file.path}</span>
-                        </button>
-                      ))}
+            {/* Left Sidebar - Project Info & Files */}
+            <aside className="w-80 border-r border-border bg-card flex-shrink-0 flex flex-col overflow-hidden">
+              {/* Stats Cards */}
+              <div className="p-4 border-b border-border space-y-3">
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="bg-muted/30 rounded-lg p-3 border border-border/50">
+                    <div className="flex items-center gap-2 mb-1">
+                      <File className="h-3.5 w-3.5 text-muted-foreground" />
+                      <span className="text-xs text-muted-foreground">Files</span>
                     </div>
+                    <p className="text-lg font-semibold text-foreground">{project.files.length}</p>
                   </div>
+                  <div className="bg-muted/30 rounded-lg p-3 border border-border/50">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Code2 className="h-3.5 w-3.5 text-muted-foreground" />
+                      <span className="text-xs text-muted-foreground">Lines</span>
+                    </div>
+                    <p className="text-lg font-semibold text-foreground">
+                      {project.files.reduce((acc, f) => acc + f.content.split('\n').length, 0)}
+                    </p>
+                  </div>
+                </div>
 
-                  {/* Code Viewer */}
-                  <div className="flex-1 overflow-hidden bg-[#1e1e1e]">
-                    {selectedFile ? (
-                      <div className="h-full flex flex-col">
-                        <div className="border-b border-border/50 px-4 py-1.5 bg-[#252526] flex-shrink-0">
-                          <p className="text-xs font-mono text-muted-foreground flex items-center gap-2">
-                            <File className="h-3 w-3" />
-                            {selectedFile.path}
-                          </p>
-                        </div>
-                        <div className="flex-1 overflow-auto bg-[#1e1e1e]">
-                          <pre className="p-4 text-sm">
-                            <code className="text-[#d4d4d4] font-mono leading-relaxed">
-                              {selectedFile.content}
-                            </code>
-                          </pre>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="h-full flex items-center justify-center text-muted-foreground">
-                        <div className="text-center">
-                          <File className="h-12 w-12 mx-auto mb-3 opacity-20" />
-                          <p className="text-sm">Select a file to view</p>
-                        </div>
-                      </div>
-                    )}
+                {/* Prompt Display */}
+                <div className="bg-muted/30 rounded-lg p-3 border border-border/50">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Sparkles className="h-3.5 w-3.5 text-primary" />
+                    <span className="text-xs font-medium text-foreground">Original Prompt</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground line-clamp-3">
+                    {project.prompt || prompt || 'No prompt available'}
+                  </p>
+                </div>
+              </div>
+
+              {/* File Tree */}
+              <div className="flex-1 overflow-y-auto min-h-0">
+                <div className="p-3">
+                  <div className="flex items-center gap-2 mb-3 px-2">
+                    <File className="h-4 w-4 text-muted-foreground" />
+                    <h3 className="text-xs font-semibold text-foreground uppercase tracking-wide">
+                      Project Files
+                    </h3>
+                  </div>
+                  <div className="space-y-0.5">
+                    {project.files.map((file) => (
+                      <button
+                        key={file.id}
+                        onClick={() => setSelectedFile(file)}
+                        className={`
+                          w-full text-left px-3 py-2 rounded-md text-xs flex items-center gap-2
+                          transition-all
+                          ${
+                            selectedFile?.id === file.id
+                              ? 'bg-primary/10 text-primary border border-primary/20'
+                              : 'text-muted-foreground hover:bg-muted/50 border border-transparent'
+                          }
+                        `}
+                      >
+                        <File className="h-3.5 w-3.5 flex-shrink-0" />
+                        <span className="truncate font-mono">{file.path}</span>
+                      </button>
+                    ))}
                   </div>
                 </div>
               </div>
-            )}
+
+              {/* View Toggle */}
+              <div className="p-3 border-t border-border bg-card">
+                <div className="flex items-center gap-1 p-1 bg-muted/30 rounded-lg">
+                  <Button
+                    variant={activeView === 'preview' ? 'default' : 'ghost'}
+                    size="sm"
+                    onClick={() => setActiveView('preview')}
+                    className="flex-1 h-8 text-xs"
+                  >
+                    <Eye className="h-3.5 w-3.5 mr-1.5" />
+                    Preview
+                  </Button>
+                  <Button
+                    variant={activeView === 'code' ? 'default' : 'ghost'}
+                    size="sm"
+                    onClick={() => setActiveView('code')}
+                    className="flex-1 h-8 text-xs"
+                  >
+                    <Code2 className="h-3.5 w-3.5 mr-1.5" />
+                    Code
+                  </Button>
+                </div>
+              </div>
+            </aside>
+
+            {/* Main Content Area */}
+            <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
+              {activeView === 'preview' ? (
+                <div className="flex-1 flex flex-col p-6 gap-4 overflow-hidden bg-[#0B0E14]">
+                  {/* Preview Header */}
+                  <div className="flex items-center justify-between flex-shrink-0">
+                    <div className="flex items-center gap-3">
+                      <Eye className="h-5 w-5 text-primary" />
+                      <div>
+                        <h2 className="text-sm font-semibold text-foreground">Live Preview</h2>
+                        <p className="text-xs text-muted-foreground">Your app running in WebContainer</p>
+                      </div>
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowTerminal(!showTerminal)}
+                      className="h-8"
+                    >
+                      <TerminalIcon className="h-4 w-4 mr-2" />
+                      {showTerminal ? 'Hide' : 'Show'} Terminal
+                    </Button>
+                  </div>
+
+                  {/* Preview Embed Container */}
+                  <div className="flex-1 rounded-xl border-2 border-border/50 overflow-hidden bg-white shadow-2xl min-h-0">
+                    <WorkspacePreview
+                      files={getFileMap()}
+                      projectId={project.id}
+                      autoStart={true}
+                      onPreviewUrlReady={setPreviewUrl}
+                      hideControls={true}
+                      terminalOpen={showTerminal}
+                      onTerminalToggle={() => setShowTerminal(!showTerminal)}
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div className="flex-1 overflow-hidden flex">
+                  {selectedFile ? (
+                    <div className="flex-1 flex flex-col bg-[#1e1e1e]">
+                      <div className="border-b border-border/50 px-6 py-3 bg-[#252526] flex items-center gap-3 flex-shrink-0">
+                        <File className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-sm font-mono text-foreground">{selectedFile.path}</span>
+                      </div>
+                      <div className="flex-1 overflow-auto p-6 bg-[#1e1e1e]">
+                        <pre className="text-sm">
+                          <code className="text-[#d4d4d4] font-mono leading-relaxed">
+                            {selectedFile.content}
+                          </code>
+                        </pre>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex-1 flex items-center justify-center bg-background">
+                      <div className="text-center">
+                        <File className="h-16 w-16 mx-auto mb-4 text-muted-foreground opacity-20" />
+                        <p className="text-sm text-muted-foreground">Select a file from the sidebar to view its contents</p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           </>
         ) : loadingProject ? (
           <div className="flex-1 flex items-center justify-center">
             <div className="text-center">
-              <div className="inline-block animate-spin rounded-full h-8 w-8 border-2 border-primary border-t-transparent mb-4"></div>
-              <p className="text-sm text-muted-foreground">Loading your project...</p>
+              <div className="inline-block animate-spin rounded-full h-10 w-10 border-3 border-primary border-t-transparent mb-4"></div>
+              <p className="text-base font-medium text-foreground">Loading your project...</p>
             </div>
           </div>
         ) : (
           <div className="flex-1 flex items-center justify-center">
             <div className="text-center max-w-md">
-              <p className="text-muted-foreground mb-6">No project found. Create a new project to get started.</p>
+              <Sparkles className="h-16 w-16 mx-auto mb-4 text-muted-foreground opacity-50" />
+              <h2 className="text-xl font-semibold text-foreground mb-2">No Project Found</h2>
+              <p className="text-muted-foreground mb-6">Create a new project to get started building your SaaS.</p>
               <Link href="/">
-                <Button>
-                  Go to Home
+                <Button size="lg">
+                  <Sparkles className="h-4 w-4 mr-2" />
+                  Create New Project
                 </Button>
               </Link>
             </div>
           </div>
         )}
       </main>
-
-      {/* Status Bar - Fixed at bottom */}
-      <StatusBar 
-        issues={1} 
-        onToggleTerminal={() => setShowTerminal(!showTerminal)}
-        terminalActive={showTerminal}
-      />
 
       {/* AI Chat Assistant */}
       {project && (

@@ -1,51 +1,35 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
-@layer base {
-  :root {
-    /* LaunchIt Brand Colors */
-    --background: 215 25% 6%;        /* #0B0E14 */
-    --foreground: 210 40% 98%;       /* #F8FAFC */
-
-    --card: 220 23% 9%;              /* #111827 */
-    --card-foreground: 210 40% 98%;
-
-    --popover: 220 23% 9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 217 91% 60%;          /* #3B82F6 - Blue CTA */
-    --primary-foreground: 210 40% 98%;
-
-    --secondary: 220 9% 46%;         /* #9CA3AF - Secondary text */
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 220 15% 20%;
-    --muted-foreground: 220 9% 46%;
-
-    --accent: 217 91% 60%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 84% 60%;        /* #EF4444 - Error */
-    --destructive-foreground: 210 40% 98%;
-
-    --success: 142 71% 45%;          /* #22C55E */
-    --warning: 32 95% 44%;           /* #F59E0B */
-
-    --border: 220 15% 20%;
-    --input: 220 15% 20%;
-    --ring: 217 91% 60%;
-
-    --radius: 0.5rem;
-  }
+@theme {
+  --color-background: #0B0E14;
+  --color-foreground: #F8FAFC;
+  --color-primary: #3B82F6;
+  --color-primary-foreground: #F8FAFC;
+  --color-secondary: #9CA3AF;
+  --color-secondary-foreground: #F8FAFC;
+  --color-muted: #2d3748;
+  --color-muted-foreground: #A8B2C0;
+  --color-accent: #3B82F6;
+  --color-accent-foreground: #F8FAFC;
+  --color-destructive: #EF4444;
+  --color-destructive-foreground: #F8FAFC;
+  --color-border: #2d3748;
+  --color-input: #2d3748;
+  --color-ring: #3B82F6;
+  --color-card: #111827;
+  --color-card-foreground: #F8FAFC;
+  --color-popover: #111827;
+  --color-popover-foreground: #F8FAFC;
+  --radius: 0.5rem;
 }
 
 @layer base {
   * {
-    @apply border-border;
+    border-color: theme(colors.border);
   }
   body {
-    @apply bg-background text-foreground;
+    background-color: theme(colors.background);
+    color: theme(colors.foreground);
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 }
@@ -76,7 +60,7 @@
 }
 
 .prompt-textarea::placeholder {
-  color: #6B7280;
+  color: #7B8794;
 }
 
 .prompt-textarea:focus {

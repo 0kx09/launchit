@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback, useEffect } from "react"
+import { useState, useCallback, useEffect, type ReactElement } from "react"
 import { ErrorBoundary } from "@/components/ErrorBoundary"
 import { PromptIdeHero } from "@/components/PromptIdeHero"
 import { RegisterModal } from "@/components/RegisterModal"
@@ -12,7 +12,7 @@ import { useAnalytics } from "@/lib/hooks/useAnalytics"
 import { usePromptPersistence } from "@/lib/hooks/usePromptPersistence"
 import { useAuth } from "@/lib/contexts/AuthContext"
 
-export default function Home(): JSX.Element {
+export default function Home(): ReactElement {
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false)
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false)
   const [isGenerating, setIsGenerating] = useState(false)
